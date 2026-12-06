@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#141c22" />
+  <title>AVANT-GARDE // CYBERNE'X 3D</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="vignette"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <!-- Top Left Bars -->
+    <div class="hud-top-left">
+      <div class="stat-row">
+        <div class="stat-icon heart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z"/>
+            <polyline points="6 12 9 12 10.5 9 13 15 14.5 12 18 12" stroke="#fff" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-label">HEALTH <span class="val" id="hp-val">100</span></div>
+          <div class="bar-frame" id="health-bar"></div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--copper)" stroke-width="2">
+            <path d="M12 3L4 9l8 4 8-4-8-6z"/>
+            <path d="M4 14l8 5 8-5"/>
+          </svg>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-label">STAMINA <span class="val" id="stam-val">100</span></div>
+          <div class="bar-frame">
+            <div class="bar-fill-stamina" id="stamina-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-icon">AW</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-label">AMMO <span class="val" id="ammo-bar-val">30/120</span></div>
+          <div class="bar-frame" id="ammo-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circular Radar -->
+    <div class="radar-wrap">
+      <canvas id="radar-canvas" width="168" height="168"></canvas>
+    </div>
+
+    <!-- Top Right -->
+    <div class="hud-top-right">
+      <div class="fps-counter" id="fps-counter">FPS 120.0</div>
+      <div class="alive-counter">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#e6f2f5">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.5-6 8-6s8 2 8 6z"/>
+        </svg>
+        <span id="targets-counter">21/32</span>
+      </div>
+      <div class="weapon-card-top">
+        <div class="sub">WETHEROS-SBA // <span id="fire-mode-badge" style="color:var(--cyan);cursor:pointer;pointer-events:auto;">SINGLE</span></div>
+        <div class="main-row">
+          <span class="w-name" id="active-weapon-name">Typeless Fate</span>
+          <span class="ammo-txt" id="ammo-top-txt">30<span class="res">/120</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Inventory -->
+    <div class="inventory-stack">
+      <div class="inv-slot active" id="slot-1">
+        <span class="inv-key">1</span>
+        <div class="inv-icon">
+          <svg width="88" height="30" viewBox="0 0 90 30" fill="none" stroke="#9fb3c0" stroke-width="1.6">
+            <rect x="20" y="9" width="42" height="8" rx="1" fill="#2c3942"/>
+            <rect x="62" y="11" width="18" height="4" fill="#3b4b57"/>
+            <rect x="28" y="4" width="14" height="5" fill="#1e272e"/>
+            <path d="M42 17l-3 10h6l3-10" fill="#222d35"/>
+            <path d="M22 17l-4 9h5l3-9" fill="#1e272e"/>
+            <rect x="6" y="10" width="14" height="6" fill="#232f38"/>
+          </svg>
+        </div>
+        <div class="inv-label"><span>Typeless Fate</span><span class="inv-count" id="slot-mode-txt">1P</span></div>
+      </div>
+
+      <div class="inv-slot" id="slot-2">
+        <span class="inv-key">2</span>
+        <div class="inv-icon">
+          <svg width="40" height="32" viewBox="0 0 40 32" fill="none">
+            <rect x="5" y="7" width="30" height="21" rx="3" fill="#2a3740" stroke="#8fa3b0" stroke-width="1.6"/>
+            <path d="M14 7V4h12v3" stroke="#8fa3b0" stroke-width="1.6"/>
+            <path d="M20 12v11M14.5 17.5h11" stroke="var(--cyan)" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="inv-label"><span>MED KIT</span><span class="inv-count" id="medkit-count">x2</span></div>
+      </div>
+
+      <div class="inv-slot" id="slot-3">
+        <span class="inv-key">3</span>
+        <div class="inv-icon">
+          <svg width="34" height="32" viewBox="0 0 34 32" fill="none">
+            <ellipse cx="17" cy="19" rx="9" ry="10" fill="#2c3942" stroke="#8fa3b0" stroke-width="1.6"/>
+            <path d="M10 15h14M10 19h14M10 23h14M17 9v20" stroke="#526370" stroke-width="1"/>
+            <rect x="14" y="5" width="6" height="4" fill="var(--copper)"/>
+            <path d="M20 6c3 0 5 2 5 5" stroke="var(--copper)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="inv-label"><span>GRENADE</span><span class="inv-count" id="nade-count">x3</span></div>
+      </div>
+    </div>
+
+    <!-- Crosshair -->
+    <div class="crosshair" id="crosshair">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-core">AW</div>
+    </div>
+    <div class="hitmarker" id="hitmarker"></div>
+    <div id="reload-banner">CHARGING CAPACITOR...</div>
+
+    <div class="kill-feed" id="kill-feed"></div>
+    <div class="bottom-hint">NOUVELLE TECH // M: AUDIO &nbsp;|&nbsp; ESC: PAUSE</div>
+  </div>
+
+  <button id="btn-touch-pause" title="Pause">II PAUSE</button>
+
+  <!-- Android / Touch Controls -->
+  <div id="touch-controls">
+    <div id="move-zone">
+      <div class="joystick-base" id="joystick-base">
+        <div class="joystick-knob" id="joystick-knob"></div>
+      </div>
+    </div>
+    <div id="look-zone"></div>
+    <div class="touch-actions">
+      <button class="touch-btn" id="btn-jump">JUMP</button>
+      <button class="touch-btn" id="btn-ads">ADS</button>
+      <button class="touch-btn" id="btn-mode">MODE</button>
+      <button class="touch-btn" id="btn-reload">CHARGE</button>
+      <button class="touch-btn fire-btn" id="btn-fire">FIRE</button>
+    </div>
+  </div>
+
+  <!-- Start / Pause Modal -->
+  <div id="overlay">
+    <div class="modal-card">
+      <div class="modal-badge">AVANT-GARDE ARMAMENT // SECTOR 04</div>
+      <div class="release-bar">
+        <span>SCORE: <strong id="menu-score" style="color:var(--cyan);">0</strong> &nbsp;|&nbsp; BEST: <strong id="menu-best" style="color:var(--copper);">0</strong></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-mini" id="btn-sound-toggle">AUDIO: ON</button>
+          <button type="button" class="btn-mini amber" id="btn-pro-pack">PRO PACK ($2.99)</button>
+        </div>
+      </div>
+      <h1 class="modal-title" id="modal-title">CYBERNE'X 3D</h1>
+      <p class="modal-sub" id="modal-sub">
+        Cel-shaded tactical 3D arena. Eliminate patrolling Nouvelle Tech security drones, track contacts on your holographic radar, and manage ammo, stamina, and gear.
+      </p>
+      <div class="controls-grid">
+        <div class="ctrl-box"><span>Move</span><span class="ctrl-key">W A S D</span></div>
+        <div class="ctrl-box"><span>Aim / ADS / Fire</span><span class="ctrl-key">RMB / V / LMB</span></div>
+        <div class="ctrl-box"><span>Sprint / Jump</span><span class="ctrl-key">SHIFT / SPACE</span></div>
+        <div class="ctrl-box"><span>Reload Rifle</span><span class="ctrl-key">R</span></div>
+        <div class="ctrl-box"><span>Select Gear</span><span class="ctrl-key">1 &nbsp; 2 &nbsp; 3</span></div>
+        <div class="ctrl-box"><span>Use Med / Nade</span><span class="ctrl-key">LMB / G / H</span></div>
+      </div>
+      <div class="ref-gate-box" id="ref-gate-box">
+        <div class="ref-gate-header">
+          <span>GEMINI 3.5–3.8 WORLD THEME // REQUIRED TO DEPLOY</span>
+          <span id="ref-status-txt" style="color:var(--copper);">NO IMAGE</span>
+        </div>
+        <div class="ref-row">
+          <div class="ref-thumb-wrap" id="ref-thumb">NO<br>REF</div>
+          <div class="ref-controls">
+            <div class="ref-btn-row">
+              <button type="button" class="btn-mini" id="btn-upload-ref">UPLOAD IMAGE</button>
+              <button type="button" class="btn-mini amber" id="btn-sample-ref">SAMPLE</button>
+              <button type="button" class="btn-mini" id="btn-gen-style" disabled>GENERATE STYLE</button>
+            </div>
+            <select class="ref-select" id="style-directive-select"></select>
+            <div class="ref-btn-row" style="align-items:center;">
+              <select class="ref-select" id="gemini-runtime-version" style="flex:1;">
+                <option value="3.8" selected>GEMINI API RUNTIME 3.8 (PRO IMAGE // BUILT-IN)</option>
+                <option value="3.7">GEMINI API RUNTIME 3.7 (FLASH IMAGE // BUILT-IN)</option>
+                <option value="3.6">GEMINI API RUNTIME 3.6 (PRO IMAGE // BUILT-IN)</option>
+                <option value="3.5">GEMINI API RUNTIME 3.5 (FLASH IMAGE // BUILT-IN)</option>
+              </select>
+              <span id="runtime-badge" style="font-family:'Share Tech Mono',monospace;font-size:10px;padding:4px 7px;border:1px solid var(--cyan);color:var(--cyan);background:var(--cyan-soft);">BUILT-IN 3.5–3.8</span>
+            </div>
+          </div>
+        </div>
+        <div class="ref-desc" id="style-directive-desc"></div>
+        <input type="file" id="ref-file-input" accept="image/*" style="display:none" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-deploy" id="btn-deploy" disabled>UPLOAD REF IMAGE TO ENGAGE</button>
+        <div class="sens-control">
+          <label for="sens-slider">AIM SENSITIVITY: <span id="sens-val">1.0</span></label>
+          <input type="range" id="sens-slider" min="0.3" max="2.5" step="0.1" value="1.0" />
+        </div>
+      </div>
+      <div class="sponsor-footer" id="sponsor-footer">POWERED BY AVANT-GARDE // CYBERNE'X STUDIO RELEASE</div>
+    </div>
+  </div>
+
+  <!-- Game Over / Monetization Revive Modal -->
+  <div id="gameover-modal">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-badge" id="go-badge">ARMOR INTEGRITY DEPLETED</div>
+      <h2 class="modal-title" id="go-title" style="font-size:34px;">SECTOR TERMINATED</h2>
+      <p class="modal-sub" id="go-sub">Your cybernetic chassis went offline. Watch a brief tactical sponsor feed to reboot with full armor and 2x score, or restart immediately.</p>
+      <div class="score-summary-grid">
+        <div class="score-stat-box">
+          <div class="lbl">FINAL SCORE</div>
+          <div class="num" id="go-score">0</div>
+        </div>
+        <div class="score-stat-box">
+          <div class="lbl">BEST SCORE</div>
+          <div class="num" id="go-best" style="color:var(--copper);">0</div>
+        </div>
+      </div>
+      <div class="modal-actions" style="flex-direction:column;align-items:stretch;">
+        <button type="button" class="btn-deploy" id="btn-rewarded-revive" style="background:linear-gradient(135deg, var(--copper) 0%, #f3cfa4 100%);">WATCH AD TO REVIVE (FULL HP + 2X SCORE)</button>
+        <button type="button" class="btn-deploy" id="btn-restart-sector">RESTART SECTOR</button>
+      </div>
+    </div>
+  </div>
+  <div id="ad-sim-toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/monetization.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
